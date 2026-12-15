@@ -9,7 +9,7 @@ export const tourSteps = [
     { id: 'magnets', title: 'Encaixe e conecte paredes', description: 'Aproxime paredes em pé para encaixar a até 10 cm. No contato, clique no ímã para mover as paredes juntas. Clique novamente para soltar e afastar. Solte os ímãs antes de mudar medidas ou girar uma parede conectada.', keys: [] },
     { id: 'adjust', title: 'Ajuste e duplique', description: 'Em Propriedades, use Menor e Maior para mudar o tamanho em 10%. Manter proporções ajusta as três medidas juntas. As medidas também aparecem na cena durante o desenho e o redimensionamento. Você também pode usar G para girar, S para redimensionar e Ctrl + D para duplicar, ou Ctrl + C e Ctrl + V.', keys: ['G', 'S', 'Ctrl + D', 'Ctrl + C', 'Ctrl + V'] },
     { id: 'environment', title: 'Escolha um cenário', description: 'Abra Ambiente e grade → Cenário para escolher o fundo branco, a área com grama, o hall de hotel ou o pavilhão cinza.', keys: [] },
-    { id: 'save', title: 'Salve ou exporte', description: 'Salve em JSON para editar depois. Escolha Blender ou 3ds Max. No Blender, abra o arquivo baixado em Scripting e use Run Script, ou cole o comando de Copiar script no Console Python e pressione Enter. Cenas com fotos ou logos baixam em ZIP com a pasta materiais.', keys: ['Ctrl + Z', 'Ctrl + S'] },
+    { id: 'save', title: 'Salve ou exporte', description: 'Use Baixar imagem para guardar uma foto da cena do jeito que aparece na tela. Salvar cena guarda o arquivo para editar depois. Quem usa Blender ou 3ds Max encontra os scripts em Exportar (avançado).', keys: ['Ctrl + Z', 'Ctrl + S'] },
 ] as const;
 
 const shortcuts = [
