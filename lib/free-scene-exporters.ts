@@ -61,10 +61,20 @@ for grupo in grupos:
     for id_peca in grupo['objectIds']:
         pais[id_peca] = pai
 
+# Busca o nó pelo tipo, não pelo nome: com a interface traduzida ("Traduzir novos dados"),
+# o Blender cria o nó como "BSDF Principled"/"Fundo" e a busca por nome devolve None.
+def no_shader(arvore, tipo, classe, tipo_saida, classe_saida, soquete):
+    no = next((n for n in arvore.nodes if n.type == tipo), None)
+    if no is None:
+        no = arvore.nodes.new(classe)
+        saida = next((n for n in arvore.nodes if n.type == tipo_saida), None) or arvore.nodes.new(classe_saida)
+        arvore.links.new(no.outputs[soquete], saida.inputs['Surface'])
+    return no
+
 def material_parte(parte, acabamento):
     mat = bpy.data.materials.new(colecao.name + '_' + parte['name'])
     mat.use_nodes = True
-    shader = mat.node_tree.nodes.get('Principled BSDF')
+    shader = no_shader(mat.node_tree, 'BSDF_PRINCIPLED', 'ShaderNodeBsdfPrincipled', 'OUTPUT_MATERIAL', 'ShaderNodeOutputMaterial', 'BSDF')
     cor = parte['color'].lstrip('#')
     shader.inputs['Base Color'].default_value = tuple(cor_linear(int(cor[i:i+2],16)/255) for i in (0,2,4)) + (1,)
     shader.inputs['Roughness'].default_value = acabamento
@@ -176,8 +186,9 @@ for nome_luz,offset,energia in [('Principal',(1,-1,2),1600),('Preenchimento',(-1
     luz=vincular(bpy.data.objects.new(nome_luz,dados)); luz.location=centro+Vector(offset)*alcance
     luz.rotation_euler=(centro-luz.location).to_track_quat('-Z','Y').to_euler()
 mundo=bpy.data.worlds.new('Mundo_Cena_Livre'); mundo.use_nodes=True
-mundo.node_tree.nodes['Background'].inputs[0].default_value=(1,1,1,1)
-mundo.node_tree.nodes['Background'].inputs[1].default_value=.5
+fundo=no_shader(mundo.node_tree, 'BACKGROUND', 'ShaderNodeBackground', 'OUTPUT_WORLD', 'ShaderNodeOutputWorld', 'Background')
+fundo.inputs[0].default_value=(1,1,1,1)
+fundo.inputs[1].default_value=.5
 bpy.context.scene.world=mundo
 bpy.context.scene.render.engine='CYCLES'; bpy.context.scene.cycles.samples=32
 bpy.context.scene.render.resolution_x=1920; bpy.context.scene.render.resolution_y=1080; bpy.context.scene.render.resolution_percentage=100

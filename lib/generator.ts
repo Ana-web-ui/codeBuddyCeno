@@ -1327,7 +1327,12 @@ def configurar_render():
     mundo = identificar(bpy.data.worlds.new(colecao.name + '_Mundo'))
     cena.world = mundo
     mundo.use_nodes = True
-    fundo = mundo.node_tree.nodes.get('Background')
+    # Pelo tipo: com a interface traduzida o nó se chama "Fundo" e a busca por nome falha.
+    fundo = next((n for n in mundo.node_tree.nodes if n.type == 'BACKGROUND'), None)
+    if fundo is None:
+        fundo = mundo.node_tree.nodes.new('ShaderNodeBackground')
+        saida = next((n for n in mundo.node_tree.nodes if n.type == 'OUTPUT_WORLD'), None) or mundo.node_tree.nodes.new('ShaderNodeOutputWorld')
+        mundo.node_tree.links.new(fundo.outputs['Background'], saida.inputs['Surface'])
     fundo.inputs['Color'].default_value = (0.12, 0.14, 0.2, 1)
     fundo.inputs['Strength'].default_value = 0.4
 
