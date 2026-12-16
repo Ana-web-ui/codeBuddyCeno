@@ -1,0 +1,137 @@
+/*
+ * CenoLab · tema claro e quente da Cena livre (fundo creme, destaque laranja,
+ * cartões arredondados). Fica num arquivo próprio, carregado depois de
+ * globals.css, e só troca cores, bordas e cantos: o layout continua o mesmo.
+ */
+.free-editor, .free-help-card, .free-start-dialog {
+  --ceno-bg: #faf6f0;
+  --ceno-surface: #ffffff;
+  --ceno-soft: #fdf9f4;
+  --ceno-line: #ece2d6;
+  --ceno-line-strong: #e0d3c3;
+  --ceno-text: #2d2621;
+  --ceno-muted: #7b6f65;
+  --ceno-faint: #a3968a;
+  --ceno-orange: #f47b20;
+  --ceno-orange-hover: #e3690f;
+  --ceno-orange-tint: #fff1e5;
+  --ceno-orange-line: #f6bb8c;
+  --ceno-shadow: 0 1px 2px #6b4a2a0f, 0 4px 14px #6b4a2a0d;
+}
+
+.free-loading { background: #faf6f0; color: #7b6f65; }
+.free-editor { background: var(--ceno-bg); color: var(--ceno-text); font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+.free-editor button:focus-visible, .free-editor input:focus-visible, .free-editor select:focus-visible, .free-editor textarea:focus-visible,
+.free-wall-magnet:focus-visible { outline-color: var(--ceno-orange); }
+
+/* Barra superior */
+.free-topbar, .free-documentbar, .free-status { background: var(--ceno-bg); border-color: var(--ceno-line); }
+.free-topbar { border-bottom: 1px solid var(--ceno-line); }
+.free-brand { color: var(--ceno-orange); gap: 6px; }
+.free-brand strong { color: var(--ceno-text); font-weight: 700; letter-spacing: -.6px; font-size: 22px; }
+.free-brand small { color: var(--ceno-faint); }
+.free-file-actions button, .free-export-actions button, .free-export-actions select, .free-advanced-export > summary {
+  border: 1px solid var(--ceno-line-strong); border-radius: 9px; color: var(--ceno-text); background: var(--ceno-surface); box-shadow: 0 1px 2px #6b4a2a0d;
+}
+.free-file-actions button:first-child { background: var(--ceno-orange); border-color: var(--ceno-orange); color: #fff; }
+.free-file-actions button:first-child:hover:not(:disabled) { background: var(--ceno-orange-hover); }
+.free-file-actions button:hover:not(:disabled), .free-export-actions .free-copy-export:hover:not(:disabled),
+.free-advanced-export > summary:hover, .free-advanced-export[open] > summary { background: var(--ceno-orange-tint); border-color: var(--ceno-orange-line); }
+.free-file-actions .free-guided { border: 1px solid var(--ceno-line-strong); background: var(--ceno-surface); color: var(--ceno-text); font-size: 12px; }
+.free-export-actions .free-copy-export { background: var(--ceno-surface); }
+.free-export-actions .free-primary { background: var(--ceno-orange); border-color: var(--ceno-orange); color: #fff; font-weight: 600; }
+.free-export-actions .free-primary:hover:not(:disabled) { background: var(--ceno-orange-hover); }
+.free-export-actions > button:first-child { border-radius: 50%; width: 36px; height: 36px; justify-content: center; padding: 0; }
+.free-advanced-menu { border-color: var(--ceno-line); background: var(--ceno-surface); box-shadow: 0 12px 30px #6b4a2a24; border-radius: 12px; }
+.free-advanced-menu p, .free-advanced-menu label { color: var(--ceno-muted); }
+
+/* Barra do documento */
+.free-documentbar { color: var(--ceno-muted); }
+.free-documentbar > span:first-child { color: var(--ceno-text); font-weight: 600; }
+.free-documentbar i { background: #6cbf5b; }
+.free-view-switch button { color: var(--ceno-muted); border-radius: 8px; }
+.free-view-switch button[aria-pressed=true] { background: var(--ceno-orange-tint); border-color: var(--ceno-orange-line); color: var(--ceno-orange); font-weight: 600; }
+
+/* Área de trabalho em cartões */
+.free-workspace { gap: 10px; padding: 10px !important; background: var(--ceno-bg); }
+.free-tools, .free-stage, .free-inspector { border: 1px solid var(--ceno-line); border-radius: 14px; box-shadow: var(--ceno-shadow); }
+.free-tools { background: var(--ceno-surface); scrollbar-color: var(--ceno-line-strong) transparent; }
+.free-tools button { color: #5d524a; border-radius: 9px; }
+.free-tools button:hover:not(:disabled) { background: var(--ceno-orange-tint); color: var(--ceno-orange); }
+.free-tools button[aria-pressed=true] { background: var(--ceno-orange); border-color: var(--ceno-orange); color: #fff; box-shadow: 0 2px 6px #f47b2040; }
+.free-tools > span { background: var(--ceno-line); }
+.free-stage, .free-viewport { background: #fbfaf7; }
+.free-canvas-controls, .free-stage-help { border-color: var(--ceno-line); border-radius: 10px; background: #fffffff2; color: var(--ceno-muted); box-shadow: var(--ceno-shadow); }
+.free-canvas-controls { font-size: 11px; }
+.free-canvas-controls input, .free-editor input[type=checkbox], .free-editor input[type=range] { accent-color: var(--ceno-orange); }
+.free-blank-hint strong { color: var(--ceno-muted); }
+.free-measurement-feedback { border-color: var(--ceno-orange-line); color: var(--ceno-text); border-radius: 10px; }
+.free-measurement-feedback strong { color: var(--ceno-orange-hover); }
+.free-wall-magnet { border-color: var(--ceno-orange); color: var(--ceno-orange); }
+
+/* Painel da direita */
+.free-inspector { background: var(--ceno-surface); scrollbar-color: var(--ceno-line-strong) transparent; }
+.free-panel-tabs { background: var(--ceno-surface); border-bottom: 1px solid var(--ceno-line); border-radius: 14px 14px 0 0; padding: 8px 8px 0; }
+.free-panel-tabs button { color: var(--ceno-muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 3px; }
+.free-panel-tabs button:hover { color: var(--ceno-text); }
+.free-panel-tabs button[aria-pressed=true] { background: transparent; border-color: var(--ceno-orange); color: var(--ceno-orange); font-weight: 600; }
+.free-panel h2 { color: var(--ceno-text); font-weight: 700; }
+.free-panel h3 { color: var(--ceno-muted); font-weight: 700; }
+.free-panel p, .free-panel p.free-small { color: var(--ceno-muted); }
+.free-catalog > button, .free-object-list > div, .free-piece-group {
+  color: var(--ceno-text); background: var(--ceno-surface); border: 1px solid var(--ceno-line); border-radius: 10px; box-shadow: 0 1px 2px #6b4a2a0a;
+}
+.free-catalog > button > span, .free-catalog > button > svg:last-child, .free-supplier-catalog > button > svg { color: var(--ceno-orange); }
+.free-catalog > button:hover:not(:disabled) { border-color: var(--ceno-orange-line); background: var(--ceno-orange-tint); }
+.free-secondary, .free-object-actions button, .free-state-row button, .free-size-actions button {
+  color: var(--ceno-text); background: var(--ceno-surface); border: 1px solid var(--ceno-line-strong); border-radius: 9px;
+}
+.free-secondary:hover:not(:disabled), .free-object-actions button:hover:not(:disabled), .free-size-actions button:hover:not(:disabled) { background: var(--ceno-orange-tint); border-color: var(--ceno-orange-line); }
+.free-state-row button[aria-pressed=true] { color: var(--ceno-orange-hover); background: var(--ceno-orange-tint); border-color: var(--ceno-orange-line); }
+.free-state-row button[aria-pressed=false] { color: var(--ceno-faint); background: var(--ceno-soft); }
+.free-object-actions { border-top-color: var(--ceno-line); }
+.free-object-list > div.selected { background: var(--ceno-orange-tint); border-color: var(--ceno-orange); }
+.free-object-list > div.selected button { color: var(--ceno-orange-hover); }
+.free-object-list > div.selected button:first-child { font-weight: 700; }
+.free-object-list button { color: var(--ceno-text); font-size: 12px; }
+.free-object-list button:not(:first-child) { color: var(--ceno-muted); }
+.free-piece-group summary { color: var(--ceno-text); }
+.free-field, .free-vector label, .free-panel > label, .free-color, .free-size-lock, .free-obj-options label { color: var(--ceno-muted); }
+.free-field input, .free-field textarea, .free-panel > label > input[type=number], .free-vector input, .free-obj-options select {
+  color: var(--ceno-text); background: var(--ceno-soft); border: 1px solid var(--ceno-line-strong); border-radius: 8px;
+}
+.free-color span { color: var(--ceno-faint); }
+.free-art-preview button { color: var(--ceno-orange-hover); }
+.free-status { color: var(--ceno-muted); border-top: 1px solid var(--ceno-line); }
+.free-status > span:last-child { color: var(--ceno-orange-hover); }
+.free-status .has-error { color: #c4392f; }
+
+/* Mascote no painel "Lista de peças" */
+.free-panel-intro { display: flex; align-items: flex-start; gap: 10px; }
+.free-panel-intro > div { flex: 1; min-width: 0; }
+.free-mascot-badge { flex: none; display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff7ef, #fde9d6); margin-top: -4px; }
+.carrot-mascot { display: inline-block; flex: none; line-height: 0; }
+.carrot-mascot canvas { display: block; }
+
+/* Ajuda e diálogo inicial */
+.free-help-card, .free-start-dialog { border-color: var(--ceno-line); background: var(--ceno-surface); color: var(--ceno-text); box-shadow: 0 18px 50px #6b4a2a2e; border-radius: 16px; }
+.free-help-card small { color: var(--ceno-orange-hover); }
+.free-help-card p, .free-start-dialog p, .free-start-options span { color: var(--ceno-muted); }
+.free-help-card button, .free-start-actions button { border-color: var(--ceno-line-strong); background: var(--ceno-surface); color: var(--ceno-text); border-radius: 8px; }
+.free-help-card button:hover:not(:disabled), .free-start-dialog button:hover:not(:disabled) { background: var(--ceno-orange-tint); }
+.free-help-card button.free-primary { background: var(--ceno-orange); border-color: var(--ceno-orange); color: #fff; }
+.free-help-card kbd { border-color: var(--ceno-line-strong); background: var(--ceno-soft); color: var(--ceno-text); }
+.free-help-shortcuts > div { border-bottom-color: var(--ceno-line); }
+.free-start-dialog::backdrop { background: #3b2a1c59; }
+.free-start-options button { border: 1px solid var(--ceno-orange-line); background: var(--ceno-orange-tint); color: var(--ceno-text); border-radius: 12px; }
+.free-start-options button:hover:not(:disabled) { border-color: var(--ceno-orange); }
+.free-start-options strong { color: var(--ceno-orange-hover); }
+.free-start-dialog [role="alert"] { color: #c4392f; }
+.free-editor[data-free-tour] [data-tour-anchor] { outline-color: var(--ceno-orange); }
+
+@media (max-width: 760px) {
+  .free-workspace { gap: 8px; padding: 8px !important; }
+  .free-inspector { border-top: 1px solid var(--ceno-line); border-left: 1px solid var(--ceno-line); }
+  .free-mascot-badge { width: 56px; height: 56px; }
+  .free-file-actions .free-guided { font-size: 10px; }
+}

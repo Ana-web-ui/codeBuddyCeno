@@ -19,6 +19,7 @@ import type { SupplierMount, ScreenOrientation } from '@/lib/supplier-products';
 import { supplierProducts, getSupplierProduct, supplierObjectSize } from '@/lib/supplier-products';
 import { modelGeometry, MAX_MODEL_BYTES } from '@/lib/imported-models';
 import { useFreeSceneDraft } from './use-free-scene-draft';
+import { CarrotMascot } from './carrot-mascot';
 
 function downloadFile(content:BlobPart,name:string,type:string) {
     const url=URL.createObjectURL(new Blob([content],{type})),anchor=document.createElement('a');anchor.href=url;anchor.download=name;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -427,7 +428,7 @@ export default function FreeSceneEditor({onGuided}:{onGuided:()=>void}) {
         </div>;
     }
     return <div className="free-editor" onKeyDown={keys} data-free-tour={helpMode === 'tour' ? tourSteps[tourStep].id : undefined}>
-      <header className="free-topbar"><div className="free-brand"><Box size={23}/><strong>CenoLab<small>CENA LIVRE 3D</small></strong></div>
+      <header className="free-topbar"><div className="free-brand"><CarrotMascot size={40} label="CenoLab"/><strong>CenoLab<small>CENA LIVRE 3D</small></strong></div>
         <div className="free-file-actions"><button onClick={()=>{setError('');setShowStart(true);}} disabled={isBusy} title="Opções de nova cena"><Plus size={15}/><span>Novo</span></button><button data-tour-anchor="save" onClick={save} disabled={isBusy}><Save size={15}/><span>Salvar cena</span></button><button onClick={()=>fileInput.current?.click()} disabled={isBusy}><FolderOpen size={15}/><span>Abrir cena</span></button><button onClick={onGuided} disabled={isBusy} className="free-guided">Projetos guiados</button></div>
         <div className="free-export-actions">
             <button ref={helpButton} type="button" title="Ajuda e atalhos" aria-label="Ajuda e atalhos"
@@ -595,8 +596,8 @@ export default function FreeSceneEditor({onGuided}:{onGuided:()=>void}) {
             </>:<><h2>Selecione uma peça</h2><p>Clique na cena ou abra a Lista de peças. Cada peça tem propriedades independentes.</p><button className="free-secondary" onClick={()=>setPanel('insert')}>Adicionar peça</button></>}
             {(data.wallLinks ?? []).filter(pair=>pair.some(id=>selectedIds.includes(id))).map(([a,b])=><button key={`${a}:${b}`} className="free-secondary" disabled={isBusy} aria-pressed="true" onClick={()=>wallMagnet(a,b)}><Magnet size={15}/>Soltar ímã · {data.objects.find(object=>object.id===a)?.name} {a} + {data.objects.find(object=>object.id===b)?.name} {b}</button>)}
           </div>}
-          {panel==='layers' && <div className="free-panel"><h2>Objetos · {data.objects.length}</h2>
-            <p className="free-small">Shift + clique seleciona várias peças. Expanda um grupo para editar suas peças individualmente.</p>
+          {panel==='layers' && <div className="free-panel"><div className="free-panel-intro"><div><h2>Objetos · {data.objects.length}</h2>
+            <p className="free-small">Shift + clique seleciona várias peças. Expanda um grupo para editar suas peças individualmente.</p></div><span className="free-mascot-badge"><CarrotMascot size={64}/></span></div>
             <div className="free-object-actions"><button disabled={!canEditSelection || selectedIds.length<2 || !!selectedGroup} onClick={groupSelection}>Agrupar</button><button disabled={isBusy || !data.groups?.some(group=>group.objectIds.some(id=>selectedIds.includes(id)))} onClick={ungroupSelection}>Desagrupar</button></div>
             {(data.groups ?? []).map(group=><details key={group.id} className="free-piece-group">
                 <summary>{group.name} · {group.objectIds.length} peças</summary>
