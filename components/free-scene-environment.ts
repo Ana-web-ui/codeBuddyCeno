@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FreeEnvironment, V3 } from '@/lib/free-scene';
 
 export const environmentLighting = {
-    white: { background: '#ffffff', sky: '#ffffff', ground: '#a3afc3', intensity: 2.2, key: 2.4 },
+    white: { background: '#fbfaf7', sky: '#ffffff', ground: '#b8ab9c', intensity: 2.2, key: 2.4 },
     outdoors: { background: '#89c8fa', sky: '#e3f3ff', ground: '#86a565', intensity: 2.4, key: 2.8 },
     hotel: { background: '#fff3e3', sky: '#fff3e4', ground: '#c9ac8d', intensity: 2.9, key: 2 },
     pavilion: { background: '#bcc2ca', sky: '#edf2fb', ground: '#a7a9ae', intensity: 2.2, key: 1.7 },

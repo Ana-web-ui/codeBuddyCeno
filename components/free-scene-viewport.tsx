@@ -87,7 +87,7 @@ export function FreeSceneViewport(props:Props) {
         const container=host.current!;let renderer:THREE.WebGLRenderer;
         try { renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); }
         catch {const notification=requestAnimationFrame(()=>setError('O navegador não disponibilizou WebGL para a cena 3D. Ative a aceleração gráfica e recarregue esta página.'));return ()=>cancelAnimationFrame(notification);}
-        renderer.setClearColor('#ffffff');renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+        renderer.setClearColor('#fbfaf7');renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
         renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','Cena 3D livre: selecione e transforme objetos');container.appendChild(renderer.domElement);
         const scene=new THREE.Scene(),objects=new THREE.Group();scene.add(objects);
         const hemisphere = new THREE.HemisphereLight(0xffffff, 0xa3afc3, 2.2);
@@ -167,7 +167,7 @@ if (selected && data?.visible && !p.data.objects.some(object=>movementIds.includ
                 if(old){if(transform.object===old)transform.detach();objects.remove(old);disposeTree(old);}
                 const node=buildObject(o,textures);objects.add(node);nodes.set(o.id,node);
             }
-            if(gridSize!==p.data.gridSize || !grid){if(grid){scene.remove(grid);disposeTree(grid);}grid=new THREE.GridHelper(p.data.gridSize,Math.min(100,Math.round(p.data.gridSize)),0xc6cdd9,0xe7eaf0);grid.rotation.x=Math.PI/2;grid.position.z=-.003;scene.add(grid);gridSize=p.data.gridSize;}
+            if(gridSize!==p.data.gridSize || !grid){if(grid){scene.remove(grid);disposeTree(grid);}grid=new THREE.GridHelper(p.data.gridSize,Math.min(100,Math.round(p.data.gridSize)),0xd8d0c5,0xece7e0);grid.rotation.x=Math.PI/2;grid.position.z=-.003;scene.add(grid);gridSize=p.data.gridSize;}
             const usedImages=new Set(p.data.objects.filter(o=>o.visible).map(o=>o.image));
             for(const [image,texture] of textures)if(!usedImages.has(image)){texture.dispose();textures.delete(image);}
             const nextEnvironment = p.view === '3d' ? (p.data.environment ?? 'white') : 'white';
