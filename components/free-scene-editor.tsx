@@ -2,7 +2,7 @@
 import ImagePreview from 'next/image';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
-import { Box, MousePointer2, Move3D, Rotate3D, Scaling, Hand, BrickWall, Type, CopyPlus, Trash2, Undo2, Redo2, ZoomIn, ZoomOut, Maximize, Plus, Eye, EyeOff, Lock, Unlock, Upload, Grid2X2, Layers, Download, Save, FolderOpen, Magnet } from 'lucide-react';
+import { Box, MousePointer2, Move3D, Rotate3D, Scaling, Hand, BrickWall, Type, CopyPlus, Trash2, Undo2, Redo2, ZoomIn, ZoomOut, Maximize, Plus, Eye, EyeOff, Lock, Unlock, Upload, Grid2X2, Layers, Download, Save, FolderOpen, Magnet, ImageDown, ChevronDown } from 'lucide-react';
 import { FreeSceneHelp, freeTourStorageKey, tourSteps } from './free-scene-help';
 import type { FreeHelpMode } from './free-scene-help';
 import { FreeSceneViewport } from './free-scene-viewport';
@@ -355,9 +355,26 @@ export default function FreeSceneEditor({onGuided}:{onGuided:()=>void}) {
         }
         catch(e){setError(e instanceof Error?e.message:'Não foi possível exportar.');}
     }
+    function downloadImage() {
+        try {
+            const viewport = api.current;
+            if (!viewport) throw new Error('A vista 3D ainda não está pronta. Aguarde e tente novamente.');
+            if (!current.current.objects.some(item => item.visible)) throw new Error('A cena está vazia. Insira uma peça antes de baixar a imagem.');
+            const image = viewport.snapshot(1920, 1080);
+            const anchor = document.createElement('a');
+            anchor.href = image;
+            anchor.download = sceneFilename(current.current, 'png');
+            anchor.click();
+            setError('');
+            setNotice('Imagem baixada do jeito que aparece na tela. Gire a vista antes para escolher outro ângulo.');
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Não foi possível gerar a imagem.');
+        }
+    }
     const [helpMode, setHelpMode] = useState<FreeHelpMode>(null);
     const [tourStep, setTourStep] = useState(0);
     const helpButton = useRef<HTMLButtonElement>(null);
+    const advancedExport = useRef<HTMLDetailsElement>(null);
 
     useEffect(() => {
         if (showStart || restoringDraft) return;
@@ -434,13 +451,25 @@ export default function FreeSceneEditor({onGuided}:{onGuided:()=>void}) {
             <button ref={helpButton} type="button" title="Ajuda e atalhos" aria-label="Ajuda e atalhos"
                 aria-expanded={helpMode !== null} aria-haspopup="dialog"
                 onClick={()=>{ if (helpMode) closeHelp(); else setHelpMode('menu'); }}>?</button>
-            <select aria-label="Destino da exportação livre" value={target} onChange={event=>setTarget(event.target.value as 'blender'|'max')}>
-                <option value="blender">Blender</option><option value="max">3ds Max</option>
-            </select>
-            <button type="button" className="free-copy-export" onClick={copyExportScript} disabled={isBusy}>Copiar script</button>
-            <button type="button" data-tour-anchor="save" className="free-primary" onClick={exportScene} disabled={isBusy}
-                title={hasArtwork ? `Inclui o arquivo .${exportExtension} para ${exportDestination} e a pasta materiais` : undefined}>
-                <Download size={15}/>{downloadLabel}
+            <details ref={advancedExport} className="free-advanced-export">
+                <summary title="Scripts para quem usa Blender ou 3ds Max">Exportar (avançado)<ChevronDown size={14}/></summary>
+                <div className="free-advanced-menu">
+                    <p>Para abrir e renderizar a cena no Blender ou no 3ds Max.</p>
+                    <label>Programa
+                        <select aria-label="Destino da exportação livre" value={target} onChange={event=>setTarget(event.target.value as 'blender'|'max')}>
+                            <option value="blender">Blender</option><option value="max">3ds Max</option>
+                        </select>
+                    </label>
+                    <button type="button" onClick={()=>{advancedExport.current?.removeAttribute('open');exportScene();}} disabled={isBusy}
+                        title={hasArtwork ? `Inclui o arquivo .${exportExtension} para ${exportDestination} e a pasta materiais` : undefined}>
+                        <Download size={15}/>{downloadLabel}
+                    </button>
+                    <button type="button" className="free-copy-export" onClick={()=>{advancedExport.current?.removeAttribute('open');void copyExportScript();}} disabled={isBusy}>Copiar script</button>
+                </div>
+            </details>
+            <button type="button" data-tour-anchor="save" className="free-primary" onClick={downloadImage} disabled={isBusy}
+                title="Baixa uma imagem PNG da vista 3D atual">
+                <ImageDown size={15}/>Baixar imagem
             </button>
         </div>
       </header>

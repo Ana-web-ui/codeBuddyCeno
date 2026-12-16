@@ -14,7 +14,7 @@ import { connectedWallIds, constrainWallMotion, wallIntersectsScene, wallMagnetC
 import type { FreeScene, FreeObject, FreeKind, V3 } from '@/lib/free-scene';
 export type FreeTool='select'|'move'|'rotate'|'scale'|'hand'|'wall'|'rectangle';
 export type FreePose={position:V3;rotation:V3;size:V3};
-export type FreeViewportApi={fit:()=>void;zoom:(factor:number)=>void;center:()=>V3;cancel:()=>void};
+export type FreeViewportApi={fit:()=>void;zoom:(factor:number)=>void;center:()=>V3;cancel:()=>void;snapshot:(width:number,height:number)=>string};
 type Props={data:FreeScene;selectedId:number|null;selectedIds:number[];tool:FreeTool;view:'3d'|'plan';snap:boolean;
     apiRef:MutableRefObject<FreeViewportApi|null>;onSelectAction:(id:number|null,additive?:boolean)=>void;
     onTransformAction:(id:number,pose:FreePose)=>boolean;onWallAction:(a:V3,b:V3)=>void;onRectangleAction:(a:V3,b:V3)=>void;onWallLinkAction:(a:number,b:number)=>void;onBusyAction:(busy:boolean)=>void};
@@ -417,7 +417,28 @@ if (selected && data?.visible && !p.data.objects.some(object=>movementIds.includ
         canvas.addEventListener('pointerdown',pointerDown,true);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);
         canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('keydown',onKey);
         const observer=new ResizeObserver(resize);observer.observe(container);
-        const api={fit,zoom,center:()=>[controls.target.x,controls.target.y,0] as V3,cancel};latest.current.apiRef.current=api;runtime.current={sync};sync();
+        // Renders the current view without editing aids (grid, gizmo, selection) into a PNG data URL.
+        function snapshot(width:number,height:number):string {
+            const aids:THREE.Object3D[]=[transform.getHelper(),selection,draft,...selectionBoxes.values()];
+            if(grid)aids.push(grid);
+            const wasVisible=aids.map(aid=>aid.visible);
+            const pixelRatio=renderer.getPixelRatio();
+            const planBounds=[plan.left,plan.right];
+            try {
+                aids.forEach(aid=>{aid.visible=false;});
+                renderer.setPixelRatio(1);renderer.setSize(width,height,false);
+                perspective.aspect=width/height;perspective.updateProjectionMatrix();
+                const span=(plan.top-plan.bottom)/2 || 10;plan.left=-span*width/height;plan.right=span*width/height;plan.updateProjectionMatrix();
+                scene.updateMatrixWorld();renderer.render(scene,camera);
+                return renderer.domElement.toDataURL('image/png');
+            } finally {
+                aids.forEach((aid,i)=>{aid.visible=wasVisible[i];});
+                [plan.left,plan.right]=planBounds;plan.updateProjectionMatrix();
+                renderer.setPixelRatio(pixelRatio);lastW=0;lastH=0;resize();
+                renderer.render(scene,camera);
+            }
+        }
+        const api={fit,zoom,center:()=>[controls.target.x,controls.target.y,0] as V3,cancel,snapshot};latest.current.apiRef.current=api;runtime.current={sync};sync();
         renderer.setAnimationLoop(()=>{
             if(disposed || !container.clientWidth || !container.clientHeight)return;
             controls.update();scene.updateMatrixWorld();selection.box.makeEmpty();
