@@ -23,7 +23,7 @@ export function PresentationControls({ c, updateAction }: {
         </label>}
         {preview && <>
             <svg viewBox="0 0 200 200" role="img" aria-label="Prévia do formato do piso" className="floor-shape-preview">
-                <polygon points={floorOutline(c).map(([x, y]) => `${100+x*scale},${100-y*scale}`).join(' ')} fill="#283652" stroke="#9babff" strokeWidth="2"/>
+                <polygon points={floorOutline(c).map(([x, y]) => `${100+x*scale},${100-y*scale}`).join(' ')} fill="#fde3cc" stroke="#f47b20" strokeWidth="2"/>
             </svg>
             <p className="tab-help">Área do piso: {floorArea(c).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m².
                 A altura permanece em 10 cm. Um piso elíptico fica circular quando largura e profundidade são iguais.</p>
