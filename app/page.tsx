@@ -40,6 +40,7 @@ import { ImportedModelControls } from '@/components/imported-model-controls';
 import { modelGeometry } from '@/lib/imported-models';
 import { CounterControls } from '@/components/counter-controls';
 import { receptionGeometry } from '@/lib/reception';
+import { CarrotMascot } from '@/components/carrot-mascot';
 
 
 const elements = [
@@ -428,7 +429,7 @@ function Plan({ c, selectedId, onSelect, snap = true, onDragPreview, onDrop, too
     const sampling = c.projectType === 'activation' && c.activationModel === 'sampling' ? samplingLayout(c) : null;
     const drawUnits = (floor: boolean) => units.filter(unit => unit.floor === floor).map(unit => {
         const t = drag?.id === unit.id ? drag.transform : unitTransform(c, unit), selected = selectedId === unit.id;
-        const stroke = drag?.id === unit.id && drag.error ? '#ff6575' : selected ? '#ffce57' : '#dce6ff';
+        const stroke = drag?.id === unit.id && drag.error ? '#ff6575' : selected ? '#f47b20' : '#8c7f73';
         return <g key={unit.id} role="button" tabIndex={0} aria-label={`Selecionar ${unit.label}`} aria-pressed={selected}
           onClick={() => { if(tool!=='hand') onSelect?.(unit.id); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect?.(unit.id); } }}
           onPointerDown={event => startDrag(event, unit.id, unitTransform(c, unit))}
@@ -447,7 +448,7 @@ function Plan({ c, selectedId, onSelect, snap = true, onDragPreview, onDrop, too
                   stroke={stroke} strokeWidth=".5"/>)}
                 {m.role === 'samplingStations' && sampling && <g>
                   <rect x={(sampling.support.x-sampling.support.width/2)*s} y={-(sampling.support.y+sampling.support.depth/2)*s} width={sampling.support.width*s} height={sampling.support.depth*s} fill={c.samplingSupportMat==='brand'?c.color:materials.find(mat=>mat.value===c.samplingSupportMat)?.color} stroke={stroke}/>
-                  <PlanText counterRotation={t.rotation} x={sampling.support.x*s} y={-sampling.support.y*s+3} textAnchor="middle" fontSize="8" fill="#e5edf9" stroke="#101827" strokeWidth=".3">{c.samplingStorageEnabled?'ESTOQUE':'APOIO'}</PlanText>
+                  <PlanText counterRotation={t.rotation} x={sampling.support.x*s} y={-sampling.support.y*s+3} textAnchor="middle" fontSize="8" fill="#2d2621" stroke="#ffffff" strokeWidth=".3">{c.samplingStorageEnabled?'ESTOQUE':'APOIO'}</PlanText>
                   {sampling.waste&&<rect x={(sampling.waste.x-sampling.waste.width/2)*s} y={-(sampling.waste.y+sampling.waste.depth/2)*s} width={sampling.waste.width*s} height={sampling.waste.depth*s} fill="#f87171" stroke={stroke}><title>Descarte</title></rect>}
                   {sampling.samples.map((sample,i)=><rect key={i} x={(sample.x-sample.width/2)*s} y={-(sample.y+sample.depth/2)*s} width={sample.width*s} height={sample.depth*s} fill={c.samplingSampleMat==='brand'?c.color:materials.find(mat=>mat.value===c.samplingSampleMat)?.color} stroke="#101827" strokeWidth=".4"/>)}
                 </g>}
@@ -568,38 +569,38 @@ function Plan({ c, selectedId, onSelect, snap = true, onDragPreview, onDrop, too
       onLostPointerCapture={event => { panSession.current=null; if (dragSession.current?.pointerId === event.pointerId) cancelDrag(); }}
       onKeyDown={event => { if (event.key === 'Escape' && dragSession.current) { event.preventDefault(); cancelDrag(); } }}
       style={{ userSelect: 'none' }} aria-label={`Planta esquemática da área de montagem de ${num(c.width)} por ${num(c.depth)} metros`}>
-      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#252d40" strokeWidth=".5"/></pattern></defs>
+      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#ebe3d8" strokeWidth=".5"/></pattern></defs>
     <rect width="600" height="430" fill="url(#grid)"/>
     <g transform={`rotate(${-frontRotation} 300 195)`}>
     <path d={`M ${x} ${y - 22} H ${x + w} M ${x} ${y - 29} v 14 M ${x + w} ${y - 29} v 14`} stroke="#67758e" fill="none"/>
-    <PlanText x="300" y={y - 33} textAnchor="middle" fill="#b6c3d7" fontSize="14">{num(c.width)} m</PlanText>
+    <PlanText x="300" y={y - 33} textAnchor="middle" fill="#7b6f65" fontSize="14">{num(c.width)} m</PlanText>
     <path d={`M ${x + w + 24} ${y} V ${y + h} M ${x + w + 17} ${y} h 14 M ${x + w + 17} ${y + h} h 14`} stroke="#67758e" fill="none"/>
-    <PlanText x={x + w + 40} y={y + h / 2} transform={`rotate(90 ${x + w + 40} ${y + h / 2})`} textAnchor="middle" fill="#b6c3d7" fontSize="14">{num(c.depth)} m</PlanText>
+    <PlanText x={x + w + 40} y={y + h / 2} transform={`rotate(90 ${x + w + 40} ${y + h / 2})`} textAnchor="middle" fill="#7b6f65" fontSize="14">{num(c.depth)} m</PlanText>
     <polygon points={floorOutline(c).map(([fx, fy]) => `${px(fx)},${py(fy)}`).join(' ')} fill={(c.floorMat === 'brand' ? c.color : materials.find(m => m.value === c.floorMat)?.color) + '25'} stroke="#687695" strokeDasharray="5 5"/>
     {drawUnits(true)}
     {activation && <g aria-label="Espera, participação e circulação" pointerEvents="none">
       {activation.sampling && <g>
         <rect x={px(activation.sampling.reserved.x-activation.sampling.reserved.width/2)} y={py(activation.sampling.reserved.y+activation.sampling.reserved.depth/2)} width={activation.sampling.reserved.width*s} height={activation.sampling.reserved.depth*s} fill="#c084fc" fillOpacity="0.04" stroke="#c084fc" strokeDasharray="6 4"/>
         <rect x={px(activation.sampling.team.x-activation.sampling.team.width/2)} y={py(activation.sampling.team.y+activation.sampling.team.depth/2)} width={activation.sampling.team.width*s} height={activation.sampling.team.depth*s} fill="#fb923c" fillOpacity="0.18" stroke="#fb923c" strokeDasharray="4 3"/>
-        <PlanText x={px(activation.sampling.team.x)} y={py(activation.sampling.team.y)+3} textAnchor="middle" fill="#e5edf9" fontSize="9">Equipe</PlanText>
+        <PlanText x={px(activation.sampling.team.x)} y={py(activation.sampling.team.y)+3} textAnchor="middle" fill="#2d2621" fontSize="9">Equipe</PlanText>
       </g>}
       {activation.demo && <g>
         <rect x={px(activation.demo.reserved.x-activation.demo.reserved.width/2)} y={py(activation.demo.reserved.y+activation.demo.reserved.depth/2)} width={activation.demo.reserved.width*s} height={activation.demo.reserved.depth*s} fill="#c084fc" fillOpacity="0.04" stroke="#c084fc" strokeDasharray="6 4"/>
         <rect x={px(activation.demo.presenter.x-activation.demo.presenter.width/2)} y={py(activation.demo.presenter.y+activation.demo.presenter.depth/2)} width={activation.demo.presenter.width*s} height={activation.demo.presenter.depth*s} fill="#fb923c" fillOpacity="0.18" stroke="#fb923c" strokeDasharray="4 3"/>
-        <PlanText x={px(activation.demo.presenter.x)} y={py(activation.demo.presenter.y)+3} textAnchor="middle" fill="#e5edf9" fontSize="9">Demonstrador</PlanText>
+        <PlanText x={px(activation.demo.presenter.x)} y={py(activation.demo.presenter.y)+3} textAnchor="middle" fill="#2d2621" fontSize="9">Demonstrador</PlanText>
       </g>}
       {activation.photo && <g>
         <rect x={px(activation.photo.capture.x-activation.photo.capture.width/2)} y={py(activation.photo.capture.y+activation.photo.capture.depth/2)} width={activation.photo.capture.width*s} height={activation.photo.capture.depth*s} fill="#c084fc" fillOpacity="0.06" stroke="#c084fc" strokeDasharray="6 4"/>
         <line x1={px(activation.photo.person.x)} y1={py(activation.photo.person.y)} x2={px(activation.photo.camera.x)} y2={py(activation.photo.camera.y)} stroke="#c084fc" strokeDasharray="3 3"/>
         <rect x={px(activation.photo.camera.x-activation.photo.camera.width/2)} y={py(activation.photo.camera.y+activation.photo.camera.depth/2)} width={activation.photo.camera.width*s} height={activation.photo.camera.depth*s} fill="#c084fc" fillOpacity="0.18" stroke="#c084fc"/>
-        <PlanText x={px(activation.photo.camera.x)} y={py(activation.photo.camera.y)+3} textAnchor="middle" fill="#e5edf9" fontSize="9">CÂMERA</PlanText>
+        <PlanText x={px(activation.photo.camera.x)} y={py(activation.photo.camera.y)+3} textAnchor="middle" fill="#2d2621" fontSize="9">CÂMERA</PlanText>
       </g>}
       {activation.circulation.map((z,i)=><rect key={'c'+i} x={px(z.x-z.width/2)} y={py(z.y+z.depth/2)} width={z.width*s} height={z.depth*s} fill="#60a5fa" fillOpacity="0.12"/>)}
       {[...(activation.waiting?[activation.waiting]:[]),...activation.participation].map(z=><g key={z.name}>
         <rect x={px(z.x-z.width/2)} y={py(z.y+z.depth/2)} width={z.width*s} height={z.depth*s} fill={z.name==='Espera'?'#fbbf24':'#34d399'} fillOpacity="0.18" stroke={z.name==='Espera'?'#fbbf24':'#34d399'} strokeDasharray="4 3"/>
-        <PlanText x={px(z.x)} y={py(z.y)+3} textAnchor="middle" fill="#e5edf9" fontSize="9">{z.name==='Experimentação / retirada'?<><tspan x={px(z.x)} dy={-3}>Experimentação</tspan><tspan x={px(z.x)} dy={10}>Retirada</tspan></>:z.name}</PlanText>
+        <PlanText x={px(z.x)} y={py(z.y)+3} textAnchor="middle" fill="#2d2621" fontSize="9">{z.name==='Experimentação / retirada'?<><tspan x={px(z.x)} dy={-3}>Experimentação</tspan><tspan x={px(z.x)} dy={10}>Retirada</tspan></>:z.name}</PlanText>
       </g>)}
-      {[activation.entrance,activation.exit].map(z=><PlanText key={z.name} x={px(z.x)} y={py(z.y)+3} textAnchor="middle" fill="#93c5fd" fontSize="10">{z.name.toUpperCase()}</PlanText>)}
+      {[activation.entrance,activation.exit].map(z=><PlanText key={z.name} x={px(z.x)} y={py(z.y)+3} textAnchor="middle" fill="#c2560c" fontSize="10">{z.name.toUpperCase()}</PlanText>)}
     </g>}
     {storage && (
       <g aria-label="Depósito com porta e área de acesso" pointerEvents="none">
@@ -616,14 +617,14 @@ function Plan({ c, selectedId, onSelect, snap = true, onDragPreview, onDrop, too
         <line x1={px(storage.door.hinge.x)} y1={py(storage.door.hinge.y)}
           x2={px(storage.door.openEnd.x)} y2={py(storage.door.openEnd.y)} stroke={storageDoorColor} strokeWidth="2" />
         <circle cx={px(storage.door.hinge.x)} cy={py(storage.door.hinge.y)} r="2" fill={storageDoorColor} />
-        <PlanText x={px(c.storageX)} y={py(c.storageY)} textAnchor="middle" fill="#e4ebf7" fontSize="10">DEPÓSITO</PlanText>
+        <PlanText x={px(c.storageX)} y={py(c.storageY)} textAnchor="middle" fill="#5d524a" fontSize="10">DEPÓSITO</PlanText>
       </g>
     )}
     {c.back && <rect x={x} y={y} width={w} height={Math.max(5, .15 * s)} fill={c.wallMat === 'brand' ? c.color : materials.find(m => m.value === c.wallMat)?.color}/>}
     {c.left && <rect x={x} y={y} width={Math.max(5, .15 * s)} height={h} fill={c.wallMat === 'brand' ? c.color : materials.find(m => m.value === c.wallMat)?.color}/>}
     {c.right && <rect x={x + w - Math.max(5, .15 * s)} y={y} width={Math.max(5, .15 * s)} height={h} fill={c.wallMat === 'brand' ? c.color : materials.find(m => m.value === c.wallMat)?.color}/>}
     {c.chairs && (<g aria-label={`${seating.positions.length} cadeiras`}>
-    {seating.positions.map(([cx, cy], index) => (<rect key={index} x={px(cx - c.chairWidth / 2)} y={py(cy + c.chairDepth / 2)} width={c.chairWidth * s} height={c.chairDepth * s} fill={c.color} stroke="#dce6ff" strokeWidth="0.5"/>))}
+    {seating.positions.map(([cx, cy], index) => (<rect key={index} x={px(cx - c.chairWidth / 2)} y={py(cy + c.chairDepth / 2)} width={c.chairWidth * s} height={c.chairDepth * s} fill={c.color} stroke="#8c7f73" strokeWidth="0.5"/>))}
   </g>)}
       {reception && (
       <g
@@ -727,7 +728,7 @@ function Plan({ c, selectedId, onSelect, snap = true, onDragPreview, onDrop, too
           y={py(reception.flow.queue.y)}
           textAnchor="middle"
           fontSize="9"
-          fill="#e5edf9"
+          fill="#2d2621"
           stroke="#101827" strokeWidth="2.5" paintOrder="stroke"
         >
           FILA
@@ -758,11 +759,11 @@ function Plan({ c, selectedId, onSelect, snap = true, onDragPreview, onDrop, too
       {reception.details.belts.map((belt, i) => <line key={'belt'+i} x1={px(belt.x)} x2={px(belt.x)} y1={py(belt.from)} y2={py(belt.to)}
         stroke={c.receptionBeltMat === 'brand' ? c.color : materials.find(m => m.value === c.receptionBeltMat)?.color} strokeWidth="3"/>)}
       {reception.details.posts.map((post, i) => <rect key={'post'+i} x={px(post.x-.14)} y={py(post.y+.14)} width={.28*s} height={.28*s}
-        fill="#aeb9ca" stroke="#e5edf9" strokeWidth=".5"/>)}
+        fill="#aeb9ca" stroke="#ffffff" strokeWidth=".5"/>)}
       {reception.details.sign && <g><title>{c.receptionSignText}</title>
         <rect x={px(reception.details.sign.x-reception.details.sign.width/2)} y={py(reception.details.sign.y+.225)}
           width={reception.details.sign.width*s} height={.45*s} fill={c.color} fillOpacity=".5" stroke="#e5edf9"/>
-        <PlanText x={px(reception.details.sign.x)} y={py(reception.details.sign.y)+3} textAnchor="middle" fontSize="8" fill="#e5edf9">ID</PlanText>
+        <PlanText x={px(reception.details.sign.x)} y={py(reception.details.sign.y)+3} textAnchor="middle" fontSize="8" fill="#2d2621">ID</PlanText>
       </g>}
     </g>}
     {drawUnits(false)}
@@ -773,22 +774,22 @@ function Plan({ c, selectedId, onSelect, snap = true, onDragPreview, onDrop, too
             <rect x={-w*s/2} y={-d*s/2} width={Math.max(w*s, 1)} height={Math.max(d*s, 1)}
                 fill={model.material === 'brand' ? c.color : materials.find(m => m.value === model.material)?.color}
                 fillOpacity=".5" stroke="#8de5dc" strokeWidth="1.5" strokeDasharray="4 2"/>
-            <PlanText counterRotation={model.rotation} x="0" y="3" textAnchor="middle" fontSize="9" fill="#e5edf9" stroke="#101827" strokeWidth="2" paintOrder="stroke">{`3D${model.id}`}</PlanText>
+            <PlanText counterRotation={model.rotation} x="0" y="3" textAnchor="middle" fontSize="9" fill="#2d2621" stroke="#ffffff" strokeWidth="2" paintOrder="stroke">{`3D${model.id}`}</PlanText>
         </g>;
     })}
-    {c.totem && g.totemXs.map((tx, i) => <g key={i}><rect x={px(tx - (c.totemWidth + .15) / 2)} y={py(g.totemY + (c.totemDepth + .2) / 2)} width={(c.totemWidth + .15) * s} height={(c.totemDepth + .2) * s} rx="2" fill={c.totemMat === 'brand' ? c.color : materials.find(m => m.value === c.totemMat)?.color}/><PlanText x={px(tx)} y={py(g.totemY) + 27} textAnchor="middle" fill="#cdd7ec" fontSize="12">Totem</PlanText></g>)}
+    {c.totem && g.totemXs.map((tx, i) => <g key={i}><rect x={px(tx - (c.totemWidth + .15) / 2)} y={py(g.totemY + (c.totemDepth + .2) / 2)} width={(c.totemWidth + .15) * s} height={(c.totemDepth + .2) * s} rx="2" fill={c.totemMat === 'brand' ? c.color : materials.find(m => m.value === c.totemMat)?.color}/><PlanText x={px(tx)} y={py(g.totemY) + 27} textAnchor="middle" fill="#5d524a" fontSize="12">Totem</PlanText></g>)}
     {c.spots && [-1, 1].map(sign => <g key={sign}><path d={`M ${px(sign * (c.width / 2 - .35))} ${py(c.depth / 2 - .25)} V ${py(-c.depth / 2 + .25)}`} stroke="#b49a67" strokeWidth="2"/>{g.spotYs.map((sy, i) => <circle key={i} cx={px(sign * (c.width / 2 - .35))} cy={py(sy)} r="4" fill="#f0ca85"/>)}</g>)}
     {reception && <g pointerEvents="none" aria-label="Rótulos da recepção">
       {reception.zones.map((zone, index) => <PlanText key={zone.name} x={px(zone.x)} y={py(zone.y)+3}
-        textAnchor="middle" fontSize="9" fill="#e5edf9" stroke="#101827" strokeWidth="2.5" paintOrder="stroke">
+        textAnchor="middle" fontSize="9" fill="#2d2621" stroke="#ffffff" strokeWidth="2.5" paintOrder="stroke">
         {index === 0 ? 'Atend.' : index === 1 ? zone.name : 'Acesso'}
       </PlanText>)}
     </g>}
-    <PlanText x="300" y={y + h + 35} textAnchor="middle" fill="#8392ae" fontSize="11" letterSpacing="1">{c.projectType === 'activation' ? 'ESPERA · PARTICIPAÇÃO · CIRCULAÇÃO' : 'FRENTE'}</PlanText>
+    <PlanText x="300" y={y + h + 35} textAnchor="middle" fill="#a3968a" fontSize="11" letterSpacing="1">{c.projectType === 'activation' ? 'ESPERA · PARTICIPAÇÃO · CIRCULAÇÃO' : 'FRENTE'}</PlanText>
     </g>
     {drag && <g pointerEvents="none" transform={`translate(${dragLabel.x} ${dragLabel.y})`}>
-      <rect x="0" y="-17" width="198" height="27" rx="5" fill="#101827" stroke={drag.error ? '#ff6575' : '#ffce57'} />
-      <text x="8" y="0" fill={drag.error ? '#ff6575' : '#ffce57'} fontSize="12">X: {num(drag.transform.x)} m · Y: {num(drag.transform.y)} m</text>
+      <rect x="0" y="-17" width="198" height="27" rx="5" fill="#ffffff" stroke={drag.error ? '#c4392f' : '#f47b20'} />
+      <text x="8" y="0" fill={drag.error ? '#c4392f' : '#c2560c'} fontSize="12">X: {num(drag.transform.x)} m · Y: {num(drag.transform.y)} m</text>
     </g>}
 
   </svg>;
@@ -1251,7 +1252,7 @@ function GuidedEditor({onFree,active}:{onFree:()=>void;active:boolean}) {
         setCopied(false);
     }
     return <div className="app-shell editor-shell" onKeyDown={editorKeys}>
-    <header className="topbar"><Link href="/" className="brand"><span className="brand-mark"><Box size={24}/></span><span>Ceno<span className="brand-light">Lab</span><small>CENOGRAFIA</small></span></Link><div className="editor-filebar"><button type="button" className="editor-return-free" onClick={onFree}>Cena livre 3D</button>      <div className="project-file-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '12px 0' }}>
+    <header className="topbar"><Link href="/" className="brand"><span className="brand-mark"><CarrotMascot size={38} label="CenoLab"/></span><span>Ceno<span className="brand-light">Lab</span><small>CENOGRAFIA</small></span></Link><div className="editor-filebar"><button type="button" className="editor-return-free" onClick={onFree}>Cena livre 3D</button>      <div className="project-file-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '12px 0' }}>
         <button type="button" className="generate-button" onClick={saveProject} disabled={openingProject} style={{ flex: 1 }}>Salvar projeto JSON</button>
         <button type="button" className="generate-button" onClick={() => projectInput.current?.click()} disabled={openingProject} style={{ flex: 1 }}>{openingProject ? 'Abrindo projeto…' : 'Abrir projeto JSON'}</button>
         <input ref={projectInput} type="file" accept=".json,application/json" aria-label="Arquivo de projeto CenoLab" onChange={openProject} hidden />

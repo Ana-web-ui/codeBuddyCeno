@@ -135,3 +135,20 @@
   .free-mascot-badge { width: 56px; height: 56px; }
   .free-file-actions .free-guided { font-size: 10px; }
 }
+
+/* Projetos guiados: o globals.css já usa a paleta clara; aqui ficam só os ajustes finos. */
+.editor-shell .brand-mark { border: 0; background: transparent; width: 40px; height: 40px; overflow: visible; }
+.editor-shell .brand small { color: #a3968a; }
+.editor-filebar .generate-button { background: #ffffff; color: #2d2621; border-color: #e0d3c3; border-radius: 9px; }
+.editor-filebar .generate-button:hover:not(:disabled) { background: #fff1e5; border-color: #f6bb8c; }
+.editor-filebar .editor-export { border-radius: 9px; border-color: #f47b20; background: #f47b20; font-weight: 600; }
+.editor-filebar .editor-export:hover:not(:disabled) { background: #e3690f; }
+.editor-filebar .editor-return-free { border-color: #f6bb8c; color: #c2560c; background: #fff1e5; border-radius: 9px; }
+.generate-button { box-shadow: 0 4px 14px #f47b2033; border-color: #f47b20; border-radius: 10px; }
+.editor-workspace.workspace { gap: 10px; padding: 10px; background: #faf6f0; }
+.editor-tools, .editor-inspector { border: 1px solid #ece2d6; border-radius: 14px; background: #ffffff; box-shadow: 0 1px 2px #6b4a2a0f, 0 4px 14px #6b4a2a0d; }
+.editor-tools button[aria-pressed=true] { background: #f47b20; border-color: #f47b20; color: #fff; box-shadow: 0 2px 6px #f47b2040; }
+.editor-shell .result-panel { background: #faf6f0; padding: 0; }
+.editor-shell .result-panel > div[data-slot=tabs] { background: #ffffff; border-radius: 14px; box-shadow: 0 1px 2px #6b4a2a0f, 0 4px 14px #6b4a2a0d; }
+.inspector-nav { border-radius: 14px 14px 0 0; }
+@media (max-width: 760px) { .editor-workspace.workspace { gap: 8px; padding: 8px; } }
