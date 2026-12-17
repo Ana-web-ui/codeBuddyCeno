@@ -299,3 +299,4 @@
 @media (max-width: 420px) {
   .free-export-actions { width: 100%; }
 }
+.editor-documentbar .draft-status{font-size:11px;color:#9a8c7f;white-space:nowrap}.editor-documentbar .draft-status.has-error{color:#c0392b}

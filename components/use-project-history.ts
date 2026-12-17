@@ -17,5 +17,7 @@ export function useProjectHistory(initial: () => Config) {
     const redo = useCallback(() => setHistory(h => h.future.length ? {
         past: [...h.past,h.present].slice(-40), present: h.future[0], future: h.future.slice(1),
     } : h), []);
-    return { config: history.present, setConfig, undo, redo, canUndo: !!history.past.length, canRedo: !!history.future.length };
+    /** Substitui o projeto sem histórico, como ao recuperar um rascunho. */
+    const reset = useCallback((config: Config) => setHistory({ past: [], present: config, future: [] }), []);
+    return { config: history.present, setConfig, reset, undo, redo, canUndo: !!history.past.length, canRedo: !!history.future.length };
 }

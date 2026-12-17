@@ -2,6 +2,8 @@
 import FreeSceneEditor from '@/components/free-scene-editor';
 import { duplicateObject, deleteCopy } from '@/lib/editor-operations';
 import { useProjectHistory } from '@/components/use-project-history';
+import { useDraft } from '@/components/use-draft';
+import { createGuidedProjectDraft } from '@/lib/guided-project-draft';
 import { EditorToolbar } from '@/components/editor-toolbar';
 import type { EditorTool } from '@/components/editor-toolbar';
 import { floorOutline, floorArea } from '@/lib/presentation';
@@ -803,7 +805,8 @@ export default function Home() {
 function GuidedEditor({onFree,active}:{onFree:()=>void;active:boolean}) {
     const [confirmedPartial, setConfirmedPartial] = useState<{ config: Config; key: string } | null>(null);
     const confirmedPartialRef = useRef<string | null>(null);
-    const { config: c, setConfig: setC, undo, redo, canUndo, canRedo } = useProjectHistory(() => createProjectConfig('stand'));
+    const { config: c, setConfig: setC, reset: resetHistory, undo, redo, canUndo, canRedo } = useProjectHistory(() => createProjectConfig('stand'));
+    const initialConfig = useRef(c);
     const [tool, setTool] = useState<EditorTool>('move');
     const [inspector, setInspector] = useState<'project' | 'object' | 'layers'>('project');
     const [zoom, setZoom] = useState(1);
@@ -833,6 +836,31 @@ function GuidedEditor({onFree,active}:{onFree:()=>void;active:boolean}) {
     const projectInput = useRef<HTMLInputElement>(null);
     const projectRequest = useRef(0);
     const [openingProject, setOpeningProject] = useState(false);
+    const restoreDraft = useCallback((loaded: Config | null) => {
+        // Uma edição feita durante a leitura vale mais que o rascunho antigo.
+        if (!loaded || current.current !== initialConfig.current) return;
+        projectDrafts.current[loaded.projectType] = { ...loaded };
+        current.current = loaded;
+        resetHistory(loaded);
+        setNotice('Seu último projeto guiado foi recuperado deste navegador.');
+    }, [resetHistory]);
+    const { restoring: restoringDraft, status: draftStatus, save: saveDraft } = useDraft(createGuidedProjectDraft, restoreDraft);
+    useEffect(() => {
+        if (restoringDraft || c === initialConfig.current) return;
+        const timer = setTimeout(() => {
+            // Estados intermediários inválidos (um campo em digitação) mantêm o último rascunho válido.
+            try { serializeProject(c); } catch { return; }
+            saveDraft(c);
+        }, 400);
+        return () => clearTimeout(timer);
+    }, [c, restoringDraft, saveDraft]);
+    const draftHasError = draftStatus === 'error' || draftStatus === 'restore-error';
+    const draftMessage = {
+        restoring: 'Recuperando seu projeto…', ready: 'Salvamento automático neste navegador',
+        saving: 'Salvando…', saved: 'Salvo neste navegador',
+        error: 'Falha no salvamento automático. Use Salvar projeto JSON.',
+        'restore-error': 'Não foi possível recuperar o rascunho.',
+    }[draftStatus];
     const validationMessage: string = (() => {
         try {
             validate(c);
@@ -1258,7 +1286,7 @@ function GuidedEditor({onFree,active}:{onFree:()=>void;active:boolean}) {
         <input ref={projectInput} type="file" accept=".json,application/json" aria-label="Arquivo de projeto CenoLab" onChange={openProject} hidden />
       </div>
 <button type="button" className="editor-export" aria-label="Gerar exportação" onClick={build} disabled={!valid || openingProject || !!dragPreview || (needsPartialConfirmation && !partialConfirmed)}><Code2 size={15}/>Gerar {c.target==='max' ? 'MaxScript' : 'Blender'}</button></div></header>
-    <main className="editor-main"><div className="editor-documentbar"><div><span className="document-dot"/><strong>{c.name || 'Projeto sem título'}</strong><span>{projectTypes.find(type=>type.value===c.projectType)?.label}</span></div><span>{selectedUnit ? selectedUnit.label : 'Selecione uma peça na planta para editar'}</span></div>
+    <main className="editor-main"><div className="editor-documentbar"><div><span className="document-dot"/><strong>{c.name || 'Projeto sem título'}</strong><span>{projectTypes.find(type=>type.value===c.projectType)?.label}</span><span className={draftHasError ? 'draft-status has-error' : 'draft-status'} role={draftHasError ? 'alert' : 'status'} aria-label="Salvamento automático" aria-live="polite" data-autosave-state={draftHasError ? 'error' : draftStatus}>{draftMessage}</span></div><span>{selectedUnit ? selectedUnit.label : 'Selecione uma peça na planta para editar'}</span></div>
     <div className="workspace editor-workspace">
     <EditorToolbar tool={tool} setTool={setTool} duplicate={duplicateSelected} remove={removeSelectedCopy}
       undo={()=>historyAction(undo)} redo={()=>historyAction(redo)} canUndo={canUndo} canRedo={canRedo}
